@@ -1,0 +1,116 @@
+<article>
+
+  <div class="photo-wrapper">
+    <img
+      class="listing-photo"
+      [src]="housingLocation()?.photo || 'https://placehold.co/800x600?text=Sin+Foto'"
+      alt="Exterior de {{housingLocation()?.name}}"
+    />
+    <button
+      class="favorite-btn"
+      [class.active]="isFavorite"
+      (click)="toggleFavorite()"
+      [attr.aria-label]="isFavorite ? 'Quitar de favoritos' : 'Añadir a favoritos'"
+      title="{{ isFavorite ? 'Quitar de favoritos' : 'Añadir a favoritos' }}"
+    >
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5
+                 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09
+                 C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5
+                 c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+      {{ isFavorite ? 'Guardado en favoritos' : 'Añadir a favoritos' }}
+    </button>
+  </div>
+
+  <section class="listing-description">
+    <h2 class="listing-heading">{{ housingLocation()?.name }}</h2>
+    <p class="listing-location">{{ housingLocation()?.city }}, {{ housingLocation()?.state }}</p>
+    <p class="price-tag">
+      <span class="price-label">Precio estimado</span>
+      <strong>{{ housingLocation()?.price | currency:'USD':'symbol':'1.0-0' }}</strong>
+    </p>
+    <p class="availability"
+       [class.available]="housingLocation()?.available"
+       [class.unavailable]="!housingLocation()?.available">
+      {{ housingLocation()?.available ? '✅ Disponible ahora' : '❌ No disponible actualmente' }}
+    </p>
+  </section>
+
+  <section class="weather-box" *ngIf="weatherData() && !weatherError()">
+    <h3 class="section-heading">🌤️ Clima en esta ubicación</h3>
+    <div class="weather-info">
+      <img [src]="'https://openweathermap.org/img/wn/' + weatherData().weather[0].icon + '@2x.png'" alt="clima">
+      <div class="weather-details">
+        <p class="temp">{{ weatherData().main.temp }}°C</p>
+        <p class="condition">{{ weatherData().weather[0].description }}</p>
+        <p class="extras">💧 Humedad: {{ weatherData().main.humidity }}% &nbsp;|&nbsp; 💨 Viento: {{ weatherData().wind.speed }} km/h</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="listing-features">
+    <h2 class="section-heading">Características básicas</h2>
+    <ul>
+      <li>
+        <span class="feature-icon">🏠</span>
+        Unidades disponibles: <strong>{{ housingLocation()?.availableUnits }}</strong>
+      </li>
+      <li>
+        <span class="feature-icon">{{ housingLocation()?.wifi ? '✅' : '❌' }}</span>
+        Conexión Wi-Fi: <strong>{{ housingLocation()?.wifi ? 'Sí' : 'No' }}</strong>
+      </li>
+      <li>
+        <span class="feature-icon">{{ housingLocation()?.laundry ? '✅' : '❌' }}</span>
+        Servicio de lavandería: <strong>{{ housingLocation()?.laundry ? 'Sí' : 'No' }}</strong>
+      </li>
+    </ul>
+  </section>
+
+  <section class="map-section">
+    <h2 class="section-heading">📍 Ubicación en el mapa</h2>
+    <div id="map"></div>
+  </section>
+
+  <section class="listing-apply">
+    <h2 class="section-heading">Aplica ahora para vivir aquí</h2>
+
+    @if (alreadyApplied()) {
+      <div class="already-applied-msg">
+        ✅ Ya has solicitado esta casa. Nos pondremos en contacto contigo pronto.
+      </div>
+    } @else {
+      <form [formGroup]="applyForm" (ngSubmit)="submitApplication()" novalidate>
+
+        <label for="first-name">Nombre *</label>
+        <input id="first-name" type="text" formControlName="firstName"
+               [class.input-error]="applyForm.get('firstName')?.touched && applyForm.get('firstName')?.invalid">
+        <span class="error-msg"
+              *ngIf="applyForm.get('firstName')?.touched && applyForm.get('firstName')?.invalid">
+          El nombre es obligatorio.
+        </span>
+
+        <label for="last-name">Apellidos *</label>
+        <input id="last-name" type="text" formControlName="lastName"
+               [class.input-error]="applyForm.get('lastName')?.touched && applyForm.get('lastName')?.invalid">
+        <span class="error-msg"
+              *ngIf="applyForm.get('lastName')?.touched && applyForm.get('lastName')?.invalid">
+          Los apellidos son obligatorios.
+        </span>
+
+        <label for="email">Correo electrónico *</label>
+        <input id="email" type="email" formControlName="email"
+               [class.input-error]="applyForm.get('email')?.touched && applyForm.get('email')?.invalid">
+        <span class="error-msg"
+              *ngIf="applyForm.get('email')?.touched && applyForm.get('email')?.invalid">
+          Introduce un email válido.
+        </span>
+
+        <button type="submit" class="primary">Enviar Solicitud</button>
+      </form>
+    }
+  </section>
+
+  <app-reviews [reviews]="housingLocation()?.reviews || []" />
+
+</article>

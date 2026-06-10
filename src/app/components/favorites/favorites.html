@@ -1,0 +1,34 @@
+<section class="favorites-page">
+  <div class="favorites-header">
+    <h1>
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5
+                 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09
+                 C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5
+                 c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+      Mis Favoritos
+    </h1>
+    <p class="subtitle" *ngIf="!loading()">
+      {{ count === 0 ? 'Aún no tienes viviendas guardadas.' : count + ' vivienda' + (count === 1 ? '' : 's') + ' guardada' + (count === 1 ? '' : 's') }}
+    </p>
+  </div>
+
+  <div *ngIf="loading()" class="loading">Cargando favoritos…</div>
+
+  <div *ngIf="!loading() && count === 0" class="empty-state">
+    <span class="empty-icon">🏠</span>
+    <p>Guarda viviendas con el corazón para verlas aquí.</p>
+    <a routerLink="/" class="btn-back">Ver todas las viviendas</a>
+  </div>
+
+  <div class="results-grid" *ngIf="!loading() && count > 0">
+    <div class="favorite-item" *ngFor="let house of favorites">
+      <app-housing-location [housingLocation]="house" />
+      <button class="remove-btn" (click)="removeFavorite(house.id!)">
+        🗑 Eliminar de favoritos
+      </button>
+    </div>
+  </div>
+
+</section>
